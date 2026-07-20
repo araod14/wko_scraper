@@ -43,7 +43,9 @@ MANIFEST
 .env.*.local
 
 # Generated output
-output/
+output/*
+# ...excepto el índice de categorías, para compartirlo por git entre máquinas
+!output/_categories.json
 
 # OS
 .DS_Store
