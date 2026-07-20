@@ -574,7 +574,8 @@ def merge_master(output_dir: str) -> int:
 
 
 def scrape_all_branchen(*, output_dir: str, with_detail: bool, delay: float,
-                        limit: int | None, merge: bool, refresh_categories: bool) -> int:
+                        limit: int | None, merge: bool, refresh_categories: bool,
+                        reverse: bool = False) -> int:
     os.makedirs(output_dir, exist_ok=True)
     cat_path = os.path.join(output_dir, "_categories.json")
     prog_path = os.path.join(output_dir, "_progress.json")
@@ -596,10 +597,12 @@ def scrape_all_branchen(*, output_dir: str, with_detail: bool, delay: float,
 
     completed = progress["completed"]
     pending = [s for s in categories if s not in completed]
+    if reverse:
+        pending.reverse()  # 661, 660, 659, ... (se aplica antes de --limit)
     if limit:
         pending = pending[:limit]
     log(f"Estado: {len(completed)} completas / {len(pending)} a procesar / "
-        f"{len(categories)} totales")
+        f"{len(categories)} totales{' (reverso)' if reverse else ''}")
 
     processed = 0
     try:
@@ -664,6 +667,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Al terminar, fusiona todos los CSV en master.csv")
     p.add_argument("--limit", type=int, default=None,
                    help="Modo masivo: procesar solo N categorías (para pruebas)")
+    p.add_argument("--reverse", action="store_true",
+                   help="Modo masivo: procesar las categorías en orden inverso "
+                        "(de la última a la primera)")
     p.add_argument("--refresh-categories", action="store_true",
                    help="Modo masivo: re-descargar el índice de categorías")
     return p.parse_args(argv)
@@ -680,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
             limit=args.limit,
             merge=args.merge,
             refresh_categories=args.refresh_categories,
+            reverse=args.reverse,
         )
         return 0
 
